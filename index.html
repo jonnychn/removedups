@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Duplicate Remover with Removal Details</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      color: #333;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #555;
+    }
+
+    textarea, #uniqueOutput, #statsBox {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #CCC;
+      border-radius: 4px;
+      box-sizing: border-box;
+      resize: vertical;
+      min-height: 150px;
+      font-size: 16px;
+    }
+
+    #uniqueOutput {
+      background-color: #e9f7ff;
+      border-color: #007bff;
+    }
+
+    button {
+      background-color: #007bff;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .stats, .removedList {
+      padding: 12px;
+      margin-top: 20px;
+      border-left: 4px solid #007bff;
+      border-radius: 4px 0 0 4px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .removedList ul {
+      padding-left: 20px;
+      margin: 0;
+    }
+
+    .removedList li {
+      padding: 6px 0;
+      border-bottom: 1px dashed #ccc;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Text Area Duplicate Remover</h1>
+    <label for="inputText">Enter text (one value per line):</label>
+    <textarea id="inputText" placeholder="Type or paste your text here..."></textarea>
+    <button onclick="removeDuplicates()">Remove Duplicates</button>
+
+    <div id="statsBox"></div>
+
+    <label for="uniqueOutput">Unique Values:</label>
+    <textarea id="uniqueOutput" readonly placeholder="Unique values will appear here..."></textarea>
+
+    <div class="removedList">
+      <h3>Removed Items</h3>
+      <ul id="removalLog"></ul>
+    </div>
+  </div>
+
+  <script>
+    function removeDuplicates() {
+      // Get input text
+      const inputText = document.getElementById("inputText").value;
+
+      if (!inputText) {
+        alert("Please enter some text.");
+        return;
+      }
+
+      // Split into lines
+      const lines = inputText.split('\n');
+
+      // Arrays to store results
+      const uniqueArray = [];
+      const seen = new Set();
+      const removedList = [];
+
+      for (let line of lines) {
+        const trimmedLine = line.trim();
+        
+        if (trimmedLine !== "") { // Skip empty lines
+          if (!seen.has(trimmedLine)) {
+            seen.add(trimmedLine);
+            uniqueArray.push(trimmedLine);
+          } else {
+            removedList.push([trimmedLine, parseInt(line.split('\n').indexOf(trimmedLine) + 1)]); // Value & line number
+          }
+        }
+      }
+
+      // Update output
+      document.getElementById("uniqueOutput").value = uniqueArray.join('\n');
+
+      // Build stats message
+      const originalLines = lines.filter(l => l.trim() !== "").length;
+      const removedCount = removedList.length;
+
+      document.getElementById("statsBox").innerHTML = `
+        <strong>Deduplication Complete:</strong><br>
+        Original non-empty lines: ${originalLines}<br>
+        Unique kept: ${uniqueArray.length}
+        Removed: ${removedCount} duplicate(s)
+      `;
+
+      // Display removed items
+      const logElement = document.getElementById("removalLog");
+      if (removedList.length === 0) {
+        logElement.innerHTML = "<p>No duplicates found.</p>";
+      } else {
+        removedList.forEach(removed => {
+          const lineNum = removed[1];
+          const value = removed[0];
+          logElement.innerHTML += `<li>${value} (line ${lineNum})</li>`;
+        });
+      }
+    }
+  </script>
+</body>
+</html>
